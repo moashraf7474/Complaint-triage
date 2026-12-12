@@ -1,56 +1,71 @@
 # Complaint Triage
 
-فرز شكاوى العملاء بالعامية: ML يصنف فوراً، و LLM (على Groq) يلخص ويكتب رد.
-كل حاجة مجانية، ومحتاج API key مجاني من Groq.
+An AI-powered complaint triage system that quickly categorizes customer complaints written in Egyptian Arabic. It uses ML for immediate classification and an LLM (Groq) to generate summaries and suggested replies. Everything can run locally with free tiers and a free Groq API key.
 
-## المطلوب
-- Docker Desktop (مجاني للاستخدام الشخصي) أو Docker Engine على Linux
-- API key مجاني من https://console.groq.com/keys ونت شغال
+## Requirements
 
-## التشغيل
-انسخ `.env.example` باسم `.env` وحط المفتاح بعد `GROQ_API_KEY=` (متشاركهوش مع حد).
+- Docker Desktop (free for personal use) or Docker Engine on Linux
+- A free API key from https://console.groq.com/keys
+- An active internet connection
 
-    docker compose up --build
+## Running the Project
 
-أول مرة بتنزل الـ images فبتاخد شوية وقت.
+Copy `.env.example` to `.env`, then add your API key after `GROQ_API_KEY=`. Do not share or commit this key.
 
-- الـ API: http://localhost:8000/docs
-- لوحة متابعة الشكاوى: http://localhost:8000/
+```bash
+docker compose up --build
+```
+
+The first run downloads the required images and may take some time.
+
+- API documentation: http://localhost:8000/docs
+- Complaint dashboard: http://localhost:8000/
 - MLflow: http://localhost:5000
 
-## جرب
-1. `POST /tickets` بالنص: `التيشيرت طلع مقطوع`
-2. `GET /tickets/{id}` بعد شوية: هتلاقي `summary` و `suggested_reply`
-3. `PATCH /tickets/{id}` صحح التصنيف
-4. `POST /retrain` لمتابعة الحالة والنتيجة استخدم `GET /retrain/{job_id}` بالـ job ID اللي رجع
-   التدريب بيتعلم من التصحيحات البشرية، وبيأثر على الشكاوى الجديدة فقط؛ الشكاوى القديمة مش بتتغير
+## Try It
 
-## إزاي شغال
-    client -> FastAPI (ML) -> Postgres
+1. Send a `POST /tickets` request with text such as: `التيشيرت طلع مقطوع`
+2. Wait briefly, then send `GET /tickets/{id}` to retrieve the `summary` and `suggested_reply`.
+3. Correct a classification with `PATCH /tickets/{id}`.
+4. Start retraining with `POST /retrain`. Use `GET /retrain/{job_id}` with the returned job ID to check the status and result.
+
+Retraining learns from human corrections and affects newly submitted complaints only. Existing complaints are not changed.
+
+## How It Works
+
+```text
+client -> FastAPI (ML) -> Postgres
                   |-> Redis -> worker -> Groq (LLM) / retrain -> MLflow
+```
 
-- لو ثقة الـ ML أقل من 0.6، تصنيف الـ LLM هو اللي بيتاخد
-- تصحيح الإنسان أعلى من الاتنين
+- If ML confidence is below `0.6`, the LLM classification is used.
+- Human corrections take precedence over both the ML and LLM classifications.
 
-## الملفات
-| الملف | دوره |
+## Files
+
+| File | Purpose |
 |---|---|
-| app/main.py | الـ endpoints |
-| app/ml.py | تدريب وتوقع |
-| app/llm.py | الكلام مع Groq |
-| app/tasks.py | مهام الـ worker |
-| app/db.py | جدول الشكاوى |
-| app/data.py | داتا التدريب |
+| `app/main.py` | API endpoints |
+| `app/ml.py` | Training and prediction |
+| `app/llm.py` | Groq integration |
+| `app/tasks.py` | Worker tasks |
+| `app/db.py` | Complaint database table |
+| `app/data.py` | Training data |
 
-## أوامر
-    docker compose run --rm --no-deps api python -m pytest   # الاختبارات
-    docker compose logs -f worker                            # متابعة الـ worker
-    docker compose down                                      # إيقاف
-    docker compose down -v                                   # إيقاف ومسح الداتا
+## Commands
 
-## حدود مهمة
-- نص الشكوى بيتبعت لـ Groq، فمتبعتش بيانات حقيقية حساسة
-- الـ free tier له حدود للطلبات
-- داتا التدريب مصطنعة وصغيرة: الدقة على جمل جديدة حوالي 46% بس. زود داتا حقيقية في app/data.py
-- مفيش login، عشان كده البورتات مفتوحة على جهازك بس. متنشرهوش على النت كده
-- لو عدلت app/data.py: اعمل build تاني ثم `POST /retrain`
+```bash
+docker compose run --rm --no-deps api python -m pytest   # Run tests
+docker compose logs -f worker                            # Follow worker logs
+docker compose down                                      # Stop the project
+docker compose down -v                                   # Stop and remove all data
+```
+
+## Important Notes
+
+- Complaint text is sent to Groq, so do not submit real sensitive or personal data.
+- Groq's free tier has request limits.
+- The training data is synthetic and small. Accuracy for new sentences is approximately 46%.
+- Add realistic, diverse data to `app/data.py` to improve accuracy.
+- There is no login system, so keep the project running locally and do not expose these ports to the internet.
+- After editing `app/data.py`, rebuild the services and call `POST /retrain`.
