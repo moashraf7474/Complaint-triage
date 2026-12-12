@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.joblib
+*.db
+.pytest_cache/
+.env

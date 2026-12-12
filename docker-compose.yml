@@ -1,0 +1,67 @@
+x-app: &app
+  build: .
+  image: complaint-triage:latest
+  environment:
+    DATABASE_URL: postgresql+psycopg://triage:triage@db:5432/triage
+    REDIS_URL: redis://redis:6379/0
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+    MODEL_PATH: /models/model.joblib
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    MLFLOW_DISABLE_TELEMETRY: "true"
+
+services:
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [models:/models]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["sh", "-c", "rq worker --url redis://redis:6379/0 default"]
+    volumes: [models:/models]
+    depends_on:
+      api: { condition: service_healthy }
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: triage
+      POSTGRES_PASSWORD: triage  # local development only
+      POSTGRES_DB: triage
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U triage"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.1
+    environment:
+      MLFLOW_DISABLE_TELEMETRY: "true"
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [mlflow:/mlflow]
+
+volumes:
+  pgdata:
+  models:
+  mlflow:

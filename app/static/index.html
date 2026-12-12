@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>منصة شكاوى | لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="منصة شكاوى - الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 5.75A2.75 2.75 0 0 1 7.75 3h8.5A2.75 2.75 0 0 1 19 5.75v8.5A2.75 2.75 0 0 1 16.25 17H12l-4.5 4v-4h-.25A2.75 2.75 0 0 1 4.5 14.25v-8.5A2.75 2.75 0 0 1 7.25 3"/></svg>
+        </span>
+        <span class="brand-copy"><strong>شكوى</strong><small>إدارة أذكى للتجربة</small></span>
+      </a>
+
+      <div class="sidebar-label">مساحة العمل</div>
+      <nav class="side-nav" aria-label="التنقل الرئيسي">
+        <a class="nav-link active" href="#overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+          <span>نظرة عامة</span>
+        </a>
+        <a class="nav-link" href="#tickets">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v2a3 3 0 0 0 0 6v2a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17v-2a3 3 0 0 0 0-6V7A2.5 2.5 0 0 1 6 4.5Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+          <span>كل الشكاوى</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-help-icon" aria-hidden="true">؟</div>
+        <strong>محتاج مساعدة؟</strong>
+        <p>راجع التوثيق لمعرفة تفاصيل الـ API والتشغيل.</p>
+        <a href="/docs" target="_blank" rel="noreferrer">فتح التوثيق <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="sidebar-user">
+        <span class="user-avatar">م</span>
+        <span class="user-meta"><strong>مدير النظام</strong><small>مساحة العمل</small></span>
+        <span class="user-menu" aria-hidden="true">•••</span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumb"><span>مساحة العمل</span><span class="crumb-separator">/</span><strong>نظرة عامة</strong></div>
+        <div class="topbar-actions">
+          <span class="system-status"><i></i> النظام يعمل</span>
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> مركز متابعة الشكاوى</div>
+          <h1>أهلاً بيك، دي نظرة عامة على شغلك</h1>
+          <p>تابع الشكاوى، راجع تفاصيلها، وخلي كل طلب ياخد حقه.</p>
+        </div>
+        <button class="button button-secondary refresh-button" id="refresh-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 17 5l3 2M4 17l3 2a7 7 0 0 0 11.5-4"/></svg>
+          تحديث البيانات
+        </button>
+      </section>
+
+      <section class="stats-grid" aria-label="إحصائيات آخر 100 شكوى">
+        <article class="stat-card">
+          <div class="stat-top"><span>إجمالي الشكاوى</span><span class="stat-icon icon-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v2a3 3 0 0 0 0 6v2a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17v-2a3 3 0 0 0 0-6V7A2.5 2.5 0 0 1 6 4.5Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span></div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-foot"><span class="stat-dot dot-violet"></span> من آخر ١٠٠ شكوى</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>أولوية عالية</span><span class="stat-icon icon-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span></div>
+          <div class="stat-value" id="stat-high">—</div>
+          <div class="stat-foot"><span class="stat-dot dot-rose"></span> من آخر ١٠٠ شكوى</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>قيد المعالجة</span><span class="stat-icon icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span></div>
+          <div class="stat-value" id="stat-pending">—</div>
+          <div class="stat-foot"><span class="stat-dot dot-amber"></span> من آخر ١٠٠ شكوى</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>تعذّر تحليلها</span><span class="stat-icon icon-slate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3Z"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg></span></div>
+          <div class="stat-value" id="stat-failed">—</div>
+          <div class="stat-foot"><span class="stat-dot dot-slate"></span> من آخر ١٠٠ شكوى</div>
+        </article>
+      </section>
+      <section class="retrain-progress" id="retrain-status" aria-live="polite" hidden></section>
+
+      <section class="workspace-grid">
+        <div class="primary-column">
+          <section class="panel compose-panel" aria-labelledby="compose-title">
+            <div class="panel-heading">
+              <div class="panel-heading-copy">
+                <span class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
+                <div><h2 id="compose-title">إضافة شكوى جديدة</h2><p>اكتب تفاصيل المشكلة وإحنا هنتولى الباقي.</p></div>
+              </div>
+              <span class="optional-label">تحليل تلقائي</span>
+            </div>
+            <form id="complaint-form">
+              <label class="sr-only" for="complaint-text">تفاصيل الشكوى</label>
+              <textarea id="complaint-text" name="text" minlength="3" maxlength="2000" placeholder="مثال: الطلب اتأخر ومحدش اتواصل معايا..." required></textarea>
+              <div class="form-footer">
+                <span class="character-count" id="character-count">٠ / ٢٠٠٠</span>
+                <button class="button button-primary" id="submit-button" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                  تسجيل الشكوى
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel tickets-panel" id="tickets" aria-labelledby="tickets-title">
+            <div class="tickets-heading">
+              <div><h2 id="tickets-title">أحدث الشكاوى</h2><p>آخر ١٠٠ شكوى مسجلة في النظام</p></div>
+              <span class="ticket-count" id="ticket-count">— شكوى</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">رقم الشكوى</th><th scope="col">التصنيف</th><th scope="col">الأولوية</th><th scope="col">الحالة</th><th scope="col">التاريخ</th><th scope="col"><span class="sr-only">الإجراءات</span></th></tr></thead>
+                <tbody id="tickets-body">
+                  <tr><td class="table-state" colspan="6"><span class="loading-spinner"></span> بنحمّل الشكاوى...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel details-panel" aria-labelledby="details-title">
+          <div class="details-heading">
+            <div><span class="details-kicker">ملف الشكوى</span><h2 id="details-title">تفاصيل الشكوى</h2></div>
+            <span class="detail-id" id="detail-id">—</span>
+          </div>
+          <div id="details-content" class="details-content">
+            <div class="detail-placeholder"><span class="placeholder-icon">☷</span><strong>اختار شكوى من القائمة</strong><p>كل التفاصيل والتحليل هتظهر هنا.</p></div>
+          </div>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>منصة شكوى</span><span>إدارة الشكاوى بوضوح واهتمام</span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+</body>
+</html>
